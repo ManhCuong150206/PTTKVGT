@@ -5,7 +5,7 @@
 ## 1. Cài đặt môi trường
 
 ```bash
-git clone <LINK_REPO>
+git clone https://github.com/ManhCuong150206/PTTKVGT
 cd co_tuong_quan
 python -m venv .venv
 # Windows PowerShell:
