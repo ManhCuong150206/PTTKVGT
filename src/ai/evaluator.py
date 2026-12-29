@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from src.core.board import ADJ
 from src.core.constants import (
-    BLUE,
     CENTER,
     DEGREE_8_POINTS,
     GENERAL,
@@ -52,27 +51,6 @@ def _get_captured_count(state: GameState, side: int) -> int:
     return 0
 
 
-def _safe_mobility(state: GameState, side: int) -> int:
-    try:
-        return count_mobility(state, side)
-    except NotImplementedError:
-        return 0
-
-
-def _safe_captures(state: GameState, side: int):
-    try:
-        return generate_captures(state, side)
-    except NotImplementedError:
-        return ()
-
-
-def _safe_threatened(state: GameState, side: int) -> bool:
-    try:
-        return is_general_threatened(state, side)
-    except NotImplementedError:
-        return False
-
-
 def _side_score(state: GameState, side: int) -> float:
     w = WEIGHTS_V2 if getattr(state, "version", 1) == 2 else WEIGHTS_V1
     board = state.board
@@ -101,18 +79,18 @@ def _side_score(state: GameState, side: int) -> float:
     open_center_bonus = 40.0 if captured_cnt >= 1 else 0.0
     board_control = (open_center_bonus + center_bonus + deg8_bonus) * w["board_control_mult"]
 
-    mobility = _safe_mobility(state, side) * w["mobility"]
+    mobility = count_mobility(state, side) * w["mobility"]
 
     threat_score = 0.0
     enemy_general = opp * GENERAL
-    for cap in _safe_captures(state, side):
+    for cap in generate_captures(state, side):
         dst = getattr(cap, "dst", getattr(cap, "to_pos", None))
         if dst is not None and board[dst] == enemy_general:
             threat_score += w["capture_threat"] * w["general_capture_mult"]
         else:
             threat_score += w["capture_threat"]
 
-    check_penalty = w["in_check"] if _safe_threatened(state, side) else 0.0
+    check_penalty = w["in_check"] if is_general_threatened(state, side) else 0.0
 
     return (
         soldiers * w["soldier"]
