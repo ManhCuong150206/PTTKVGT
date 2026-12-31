@@ -1,12 +1,28 @@
-"""[GÓI 2] Unit test hàm lượng giá H(S), GreedyAI và tính bảo toàn state."""
+from __future__ import annotations
 
 import pytest
 
+from src.ai.evaluator import evaluate
+from src.ai.greedy import GreedyAI
+from src.core.constants import BLUE, RED
+from src.core.state import new_game
 
-@pytest.mark.skip(reason="TODO [Gói 2]: bỏ skip sau khi cài evaluator.py, greedy.py, minimax.py")
-def test_evaluator_symmetry_and_greedy() -> None:
-    # TODO [Gói 2]:
-    # - evaluate(s, RED) == -evaluate(s, BLUE)
-    # - GreedyAI chọn nước ăn Tướng khi có
-    # - choose_move không làm hỏng state (so sánh zobrist và board trước/sau)
-    assert False
+
+def test_evaluate_zero_sum_symmetry() -> None:
+    state = new_game(version=1)
+    assert evaluate(state, RED) == pytest.approx(-evaluate(state, BLUE))
+
+
+def test_greedy_preserves_state() -> None:
+    state = new_game(version=1)
+    board_before = list(state.board)
+    zobrist_before = state.zobrist
+
+    ai = GreedyAI()
+    move, stats = ai.choose_move(state)
+
+    assert state.board == board_before
+    assert state.zobrist == zobrist_before
+    assert stats.nodes >= 0
+    if move is not None:
+        assert stats.nodes >= 1
