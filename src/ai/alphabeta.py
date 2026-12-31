@@ -9,7 +9,7 @@ import time
 from src.ai.base import BaseAI, SearchStats
 from src.ai.evaluator import evaluate
 from src.core.constants import WIN_SCORE, CENTER, DEGREE_8_POINTS, GENERAL
-from src.core.rules import check_terminal, generate_legal_moves
+from src.core.rules import GameResult, check_terminal, generate_legal_moves
 from src.core.state import GameState, Move
 
 
@@ -43,22 +43,17 @@ def order_moves(state: GameState, moves: list[Move]) -> list[Move]:
     return sorted(moves, key=_priority, reverse=True)
 
 
-def _terminal_score(status: object, root_side: int, depth: int) -> float | None:
-    """Quy đổi kết quả check_terminal sang điểm số; trả None nếu ván chưa kết thúc.
-
-    TODO: Đối chiếu giá trị trả về thực tế của check_terminal trong src/core/rules.py
-    và sửa lại 4 nhánh so sánh bên dưới nếu tên trạng thái khác.
-    """
-    value = getattr(status, "name", status)
-    if value == "ONGOING":
+def _terminal_score(status: GameResult, root_side: int, depth: int) -> float | None:
+    """Quy đổi kết quả check_terminal sang điểm số; trả None nếu ván chưa kết thúc."""
+    if status == GameResult.ONGOING:
         return None
-    if value == "DRAW":
+    if status == GameResult.DRAW:
         return 0.0
-    if (value == "RED_WIN" and root_side > 0) or (value == "BLUE_WIN" and root_side < 0):
+    if (status == GameResult.RED_WIN and root_side == 1) or (
+        status == GameResult.BLUE_WIN and root_side == -1
+    ):
         return float(WIN_SCORE + depth)
-    if (value == "BLUE_WIN" and root_side > 0) or (value == "RED_WIN" and root_side < 0):
-        return float(-(WIN_SCORE + depth))
-    raise ValueError(f"Trạng thái check_terminal không hợp lệ: {status!r}")
+    return -float(WIN_SCORE + depth)
 
 
 def _alphabeta(
@@ -153,7 +148,6 @@ def _search_root(
     if ctx.deadline is not None and time.perf_counter() >= ctx.deadline:
         raise _SearchTimeout()
 
-    ctx.nodes += 1
     alpha = -math.inf
     beta = math.inf
     best_score = -math.inf
