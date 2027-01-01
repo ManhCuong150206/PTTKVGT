@@ -1,0 +1,6 @@
+scenario,match,p1_wins,p2_wins,draws,avg_plies
+V1_AI_vs_AI,Hard vs Medium,1,0,39,82.38
+V1_AI_vs_AI,Hard vs Easy,40,0,0,5.5
+V2_General_Slots,"Slots 2,6 (Red vs Blue)",0,30,0,59.47
+V2_General_Slots,"Slots 2,8 (Red vs Blue)",0,30,0,60.0
+V2_General_Slots,"Slots 6,8 (Red vs Blue)",0,1,29,58.87
